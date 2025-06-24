@@ -28,7 +28,7 @@ A browser-based rhythm typing game that challenges players to match keyboard inp
 
 ### How to Play
 
-1. **Launch the game**: Open `RhythmTyper2.html` in your web browser
+1. **Launch the game**: Open `index.html` in your web browser
 2. **Select a track**: Choose from 3 available tracks (BooM!, DesI, or Hyype)
 3. **Watch the guide**: A preview of the rhythm pattern will be displayed
 4. **Hit the keys**: Press the shown key exactly when the circles collide
@@ -51,14 +51,11 @@ A browser-based rhythm typing game that challenges players to match keyboard inp
 ```
 rhythm-typer/
 ├── 🎮 Game Files
-│   ├── RhythmTyper2.html      # Main game (recommended)
-│   ├── RhythmTyperOg.html     # Original version
-│   ├── index.html             # Alternative entry point
+│   ├── index.html             # Game Launcher
 │   └── circleExercise.html    # Practice mode
 │
 ├── 🎨 Playground/Sandbox
 │   ├── pata.html              # Create custom beats
-│   ├── pata2.html             # Enhanced beat creator
 │   ├── circles.html           # Circle animation demo
 │   └── circles.css            # Styling for circles demo
 │
@@ -205,11 +202,9 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🎮 Ready to Play?
 
-**Start with**: `RhythmTyper2.html` - Select a track and feel the rhythm!
-
-**Practice with**: `pata.html` - Create your own beats and experiment
+**Start with**: `index.html` - Select a track and feel the rhythm!
 
 **Have fun and keep the rhythm! 🎵**
 
-**Online Demo**
+**Online Version**
 https://mumarj.github.io/rhythm-typer/
