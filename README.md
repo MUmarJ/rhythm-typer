@@ -63,11 +63,6 @@ rhythm-typer/
 │   ├── index.html             # Game Launcher
 │   └── circleExercise.html    # Practice mode
 │
-├── 🎨 Playground/Sandbox
-│   ├── pata.html              # Create custom beats
-│   ├── circles.html           # Circle animation demo
-│   └── circles.css            # Styling for circles demo
-│
 ├── ⚙️ Core Files
 │   ├── rhythm.js              # Game logic
 │   ├── data.js                # Key mappings and sound assignments
