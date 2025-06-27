@@ -5,7 +5,16 @@ A browser-based rhythm typing game that challenges players to match keyboard inp
 ![Rhythm Typer Demo](https://img.shields.io/badge/Status-Playable-brightgreen)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
-## 🎮 Game Overview
+## 🎮 Ready to Play?
+
+**Start with**: `index.html` - Select a track and feel the rhythm!
+
+**Have fun and keep the rhythm! 🎵**
+
+**Online Version**
+https://mumarj.github.io/rhythm-typer/
+
+## Game Overview
 
 **Rhythm Typer** is an interactive audiovisual experience where players must type the correct keys at the precise moment when two colored circles collide on screen. Each key corresponds to a unique sound and visual effect, creating a symphony of music and animation based on your timing and accuracy.
 
@@ -199,12 +208,3 @@ Perfect for learning about:
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ---
-
-## 🎮 Ready to Play?
-
-**Start with**: `index.html` - Select a track and feel the rhythm!
-
-**Have fun and keep the rhythm! 🎵**
-
-**Online Version**
-https://mumarj.github.io/rhythm-typer/
