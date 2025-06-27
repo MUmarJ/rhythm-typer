@@ -184,13 +184,22 @@
             left: 100%;
         }
 
-        .sandbox-button {
+        .practice-button {
             background: rgba(255, 165, 0, 0.1);
             border-color: #ffaa00;
             color: #ffaa00;
             box-shadow:
                 inset 0 0 20px rgba(255, 165, 0, 0.1),
                 0 0 20px rgba(255, 165, 0, 0.2);
+        }
+
+        .sandbox-button {
+            background: rgba(255, 0, 255, 0.1);
+            border-color: #ff00ff;
+            color: #ff00ff;
+            box-shadow:
+                inset 0 0 20px rgba(255, 0, 255, 0.1),
+                0 0 20px rgba(255, 0, 255, 0.2);
         }
 
         .back-button {
@@ -443,6 +452,7 @@
         <div id="mainMenu" class="menu-page">
             <h1 class="menu-title">RhythmTyper</h1>
             <button class="menu-button" onclick="showTrackSelect()">🎵 Rhythm Game</button>
+            <button class="menu-button practice-button" onclick="startPractice()">🎯 Practice Mode</button>
             <button class="menu-button sandbox-button" onclick="startSandbox()">🎨 Sandbox Mode</button>
             <button class="menu-button" onclick="showInstructions()">📖 Instructions</button>
         </div>
@@ -477,6 +487,11 @@
                 <p>• Use the on-screen keyboard for guidance</p>
                 <br>
                 <p><strong>Sandbox Mode:</strong></p>
+                <p>• Creative mode with colorful expanding circles</p>
+                <p>• Press any key to create circles at random positions</p>
+                <p>• Watch circles grow, change colors, and fade away</p>
+                <br>
+                <p><strong>Practice Mode:</strong></p>
                 <p>• Free practice with endless circles</p>
                 <p>• Press any key when circles collide</p>
                 <p>• Perfect for learning timing and sounds</p>
@@ -532,6 +547,10 @@
         </div>
         <div class="sandbox-info hidden" id="sandboxInfo">
             <div>🎨 Sandbox Mode</div>
+            <div class="sandbox-subtitle">Press any key to create colorful circles • Creative expression</div>
+        </div>
+        <div class="sandbox-info hidden" id="practiceInfo">
+            <div>🎯 Practice Mode</div>
             <div class="sandbox-subtitle">Press any key when circles collide • Endless practice</div>
         </div>
     </div>
@@ -576,13 +595,33 @@
             document.getElementById('progress-bar').style.display = 'none';
             document.getElementById('score-display').style.display = 'none';
             document.getElementById('sandboxInfo').classList.remove('hidden');
+            document.getElementById('practiceInfo').classList.add('hidden');
 
             // Move sandbox indicator to top after 4 seconds
             setTimeout(() => {
                 document.getElementById('sandboxInfo').classList.add('moved-top');
             }, 4000);
 
-            currentGame = new SandboxMode();
+            currentGame = new CreativeSandboxMode();
+        }
+
+        function startPractice() {
+            document.getElementById('menuContainer').style.display = 'none';
+            document.getElementById('gameCanvas').style.display = 'block';
+            document.getElementById('ui-overlay').style.display = 'block';
+            document.getElementById('keyboard-hint').style.display = 'none';
+            document.getElementById('key-preview').style.display = 'none';
+            document.getElementById('progress-bar').style.display = 'none';
+            document.getElementById('score-display').style.display = 'none';
+            document.getElementById('practiceInfo').classList.remove('hidden');
+            document.getElementById('sandboxInfo').classList.add('hidden');
+
+            // Move practice indicator to top after 4 seconds
+            setTimeout(() => {
+                document.getElementById('practiceInfo').classList.add('moved-top');
+            }, 4000);
+
+            currentGame = new PracticeMode();
         }
 
         function exitToMenu() {
@@ -599,9 +638,11 @@
             document.getElementById('progress-bar').style.display = 'block';
             document.getElementById('score-display').style.display = 'block';
 
-            // Reset sandbox indicator position
+            // Reset sandbox and practice indicator positions
             document.getElementById('sandboxInfo').classList.remove('moved-top');
             document.getElementById('sandboxInfo').classList.add('hidden');
+            document.getElementById('practiceInfo').classList.remove('moved-top');
+            document.getElementById('practiceInfo').classList.add('hidden');
 
             showMainMenu();
         }
@@ -1112,8 +1153,8 @@
             }
         }
 
-        // Sandbox Mode - Based on RhythmOg.html
-        class SandboxMode {
+        // Practice Mode - Based on RhythmOg.html
+        class PracticeMode {
             constructor() {
                 this.canvas = document.getElementById('gameCanvas');
                 this.ctx = this.canvas.getContext('2d');
@@ -1306,6 +1347,157 @@
                     this.ctx.arc(this.circleWon.x, this.circleWon.y, this.circleWon.radius * this.circleWon.scale, 0, Math.PI * 2);
                     this.ctx.fill();
                 }
+            }
+        }
+
+        // Creative Sandbox Mode - Based on pata.html
+        class CreativeSandboxMode {
+            constructor() {
+                this.canvas = document.getElementById('gameCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.setupCanvas();
+
+                this.circles = [];
+                this.keyColors = this.generateKeyColors();
+
+                this.setupInput();
+                this.startGameLoop();
+            }
+
+            destroy() {
+                if (this.gameLoopId) {
+                    cancelAnimationFrame(this.gameLoopId);
+                }
+            }
+
+            generateKeyColors() {
+                const keys = 'qwertyuiopasdfghjklzxcvbnm';
+                const colors = {};
+                keys.split('').forEach((key, index) => {
+                    const hue = (index * 360 / keys.length) % 360;
+                    colors[key] = {
+                        hue: hue,
+                        rgb: this.hslToRgb(hue / 360, 0.7, 0.5)
+                    };
+                });
+                return colors;
+            }
+
+            hslToRgb(h, s, l) {
+                let r, g, b;
+                if (s === 0) {
+                    r = g = b = l;
+                } else {
+                    const hue2rgb = (p, q, t) => {
+                        if (t < 0) t += 1;
+                        if (t > 1) t -= 1;
+                        if (t < 1 / 6) return p + (q - p) * 6 * t;
+                        if (t < 1 / 2) return q;
+                        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+                        return p;
+                    };
+                    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+                    const p = 2 * l - q;
+                    r = hue2rgb(p, q, h + 1 / 3);
+                    g = hue2rgb(p, q, h);
+                    b = hue2rgb(p, q, h - 1 / 3);
+                }
+                return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+            }
+
+            setupCanvas() {
+                this.width = window.innerWidth;
+                this.height = window.innerHeight;
+                this.canvas.width = this.width;
+                this.canvas.height = this.height;
+
+                window.addEventListener('resize', () => {
+                    this.width = window.innerWidth;
+                    this.height = window.innerHeight;
+                    this.canvas.width = this.width;
+                    this.canvas.height = this.height;
+                });
+            }
+
+            setupInput() {
+                document.addEventListener('keydown', (event) => {
+                    this.onKeyDown(event);
+                });
+            }
+
+            startGameLoop() {
+                const gameLoop = () => {
+                    this.onFrame();
+                    this.render();
+                    this.gameLoopId = requestAnimationFrame(gameLoop);
+                };
+                this.gameLoopId = requestAnimationFrame(gameLoop);
+            }
+
+            onKeyDown(event) {
+                if (data[event.key]) {
+                    data[event.key].sound.play();
+
+                    // Create circle at random position
+                    const randomX = Math.random() * this.width;
+                    const randomY = Math.random() * this.height;
+
+                    const keyColor = this.keyColors[event.key] || { hue: Math.random() * 360, rgb: [255, 255, 255] };
+
+                    const newCircle = {
+                        x: randomX,
+                        y: randomY,
+                        radius: 50, // Start larger like in pata.html (equivalent to 500 scaled down)
+                        scale: 1.0,
+                        hue: keyColor.hue,
+                        saturation: 0.7,
+                        lightness: 0.5,
+                        alpha: 1.0
+                    };
+
+                    this.circles.push(newCircle);
+                }
+            }
+
+            onFrame() {
+                // Update all circles
+                for (let i = this.circles.length - 1; i >= 0; i--) {
+                    const circle = this.circles[i];
+
+                    // Change hue (color cycling)
+                    circle.hue += 3;
+                    if (circle.hue >= 360) circle.hue -= 360;
+
+                    // Scale down (shrink) - equivalent to Paper.js scale(.9)
+                    circle.scale *= 0.9;
+
+                    // Calculate actual radius
+                    const actualRadius = circle.radius * circle.scale;
+
+                    // Remove circles that are too small (equivalent to area < 1)
+                    if (actualRadius < 1) {
+                        this.circles.splice(i, 1);
+                    }
+                }
+            }
+
+            render() {
+                // Clear canvas with black background
+                this.ctx.fillStyle = 'black';
+                this.ctx.fillRect(0, 0, this.width, this.height);
+
+                // Render all circles
+                this.circles.forEach(circle => {
+                    const actualRadius = circle.radius * circle.scale;
+
+                    // Convert HSL to RGB for rendering
+                    const rgb = this.hslToRgb(circle.hue / 360, circle.saturation, circle.lightness);
+
+                    this.ctx.fillStyle = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+                    this.ctx.beginPath();
+                    this.ctx.arc(circle.x, circle.y, actualRadius, 0, Math.PI * 2);
+                    this.ctx.fill();
+                });
             }
         }
     </script>
