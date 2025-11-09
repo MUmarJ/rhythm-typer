@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>RhythmTyper Mobile</title>
+    <script src="howler.js"></script>
+    <script src="data.js"></script>
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            background: #000;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            color: #00ffff;
+            position: fixed;
+        }
+
+        #gameCanvas {
+            display: none;
+            width: 100%;
+            height: 100%;
+            background: black;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        #menuContainer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: #000;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #menuContainer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                radial-gradient(circle at 20% 80%, rgba(0, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0, 255, 255, 0.08) 0%, transparent 50%);
+            animation: laserScan 8s infinite ease-in-out;
+        }
+
+        @keyframes laserScan {
+            0%, 100% {
+                opacity: 0.3;
+                transform: translateX(0%);
+            }
+            50% {
+                opacity: 0.8;
+                transform: translateX(10%);
+            }
+        }
+
+        .menu-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 20px #00ffff;
+            background: linear-gradient(45deg, #00ffff, #00ccff, #0099ff);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientShift 3s ease infinite;
+            z-index: 10;
+            position: relative;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .menu-subtitle {
+            font-size: 1rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            color: #00ccff;
+            z-index: 10;
+            position: relative;
+        }
+
+        .menu-button {
+            background: rgba(0, 255, 255, 0.05);
+            border: 2px solid #00ffff;
+            border-radius: 8px;
+            color: #00ffff;
+            font-size: 1.1rem;
+            font-weight: bold;
+            padding: 12px 30px;
+            margin: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            text-shadow: 0 0 10px #00ffff;
+            min-width: 200px;
+            text-align: center;
+            z-index: 10;
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(0, 255, 255, 0.1), 0 0 20px rgba(0, 255, 255, 0.2);
+        }
+
+        .menu-button:active {
+            background: rgba(0, 255, 255, 0.2);
+            transform: scale(0.95);
+        }
+
+        .track-button {
+            background: rgba(255, 0, 100, 0.1);
+            border: 2px solid #ff0066;
+            color: #ff0066;
+        }
+
+        .track-button.track-2 {
+            background: rgba(0, 255, 100, 0.1);
+            border-color: #00ff66;
+            color: #00ff66;
+        }
+
+        .track-button.track-3 {
+            background: rgba(100, 0, 255, 0.1);
+            border-color: #6600ff;
+            color: #6600ff;
+        }
+
+        .practice-button {
+            background: rgba(255, 165, 0, 0.1);
+            border-color: #ffaa00;
+            color: #ffaa00;
+        }
+
+        .sandbox-button {
+            background: rgba(255, 0, 255, 0.1);
+            border-color: #ff00ff;
+            color: #ff00ff;
+        }
+
+        .back-button {
+            background: rgba(128, 128, 128, 0.1);
+            border-color: #888;
+            color: #888;
+            font-size: 0.9rem;
+            padding: 8px 25px;
+            min-width: 120px;
+        }
+
+        .track-description {
+            font-size: 0.8rem;
+            opacity: 0.8;
+            margin-top: 5px;
+            font-weight: normal;
+            color: #888;
+            text-shadow: none;
+        }
+
+        .menu-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Mobile Keyboard */
+        #mobile-keyboard {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 10px 5px;
+            display: none;
+            z-index: 200;
+            border-top: 2px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .keyboard-row {
+            display: flex;
+            gap: 4px;
+            margin: 3px 0;
+            justify-content: center;
+        }
+
+        .key-button {
+            min-width: 30px;
+            height: 45px;
+            background: rgba(60, 60, 60, 0.9);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.1s ease;
+            font-family: monospace;
+            flex: 1;
+            max-width: 45px;
+            touch-action: manipulation;
+        }
+
+        .key-button:active {
+            background: rgba(0, 255, 255, 0.5);
+            border-color: #00ffff;
+            transform: scale(0.95);
+        }
+
+        .key-button.current {
+            background: rgba(255, 215, 0, 0.4);
+            border-color: gold;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+            animation: pulse 0.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .key-button.next {
+            background: rgba(100, 149, 237, 0.3);
+            border-color: rgba(100, 149, 237, 0.7);
+        }
+
+        /* Game UI */
+        #ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 100;
+            display: none;
+        }
+
+        #exit-button {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 14px;
+            z-index: 300;
+            pointer-events: auto;
+            touch-action: manipulation;
+        }
+
+        #exit-button:active {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        #progress-bar {
+            position: absolute;
+            top: 10px;
+            left: 80px;
+            right: 10px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #00ccff);
+            transition: width 0.3s ease;
+            border-radius: 3px;
+        }
+
+        #score-display {
+            position: absolute;
+            top: 25px;
+            right: 10px;
+            color: white;
+            font-size: 14px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        #key-preview {
+            position: absolute;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            color: white;
+            font-size: 16px;
+        }
+
+        .preview-key {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            padding: 6px 10px;
+            min-width: 25px;
+            text-align: center;
+        }
+
+        .preview-key.current {
+            background: rgba(255, 215, 0, 0.3);
+            border-color: gold;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+            font-weight: bold;
+        }
+
+        .preview-key.next {
+            background: rgba(100, 149, 237, 0.2);
+            border-color: rgba(100, 149, 237, 0.5);
+        }
+
+        .sandbox-info {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #00ffff;
+            text-align: center;
+            font-size: 18px;
+            text-shadow: 0 0 20px #00ffff;
+            z-index: 50;
+            pointer-events: none;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border: 1px solid #00ffff;
+            border-radius: 8px;
+            max-width: 80%;
+        }
+
+        .sandbox-info.moved-top {
+            top: 60px;
+            font-size: 14px;
+            padding: 8px 15px;
+            opacity: 0.7;
+        }
+
+        .sandbox-subtitle {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-top: 8px;
+            color: #00ccff;
+        }
+
+        @media (orientation: landscape) {
+            .key-button {
+                height: 40px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Menu System -->
+    <div id="menuContainer">
+        <div id="mainMenu" class="menu-page">
+            <h1 class="menu-title">RhythmTyper Mobile</h1>
+            <p class="menu-subtitle">Tap the beats!</p>
+            <button class="menu-button" onclick="showTrackSelect()">🎵 Rhythm Game</button>
+            <button class="menu-button practice-button" onclick="startPractice()">🎯 Practice Mode</button>
+            <button class="menu-button sandbox-button" onclick="startSandbox()">🎨 Sandbox Mode</button>
+        </div>
+
+        <div id="trackSelect" class="menu-page hidden">
+            <h2 class="menu-title">Select Your Track</h2>
+            <button class="menu-button track-button" onclick="startRhythmGame(0)">
+                🔥 BooM!
+                <div class="track-description">Fast-paced</div>
+            </button>
+            <button class="menu-button track-button track-2" onclick="startRhythmGame(1)">
+                🌊 DesI
+                <div class="track-description">Smooth rhythm</div>
+            </button>
+            <button class="menu-button track-button track-3" onclick="startRhythmGame(2)">
+                ⚡ Hyype
+                <div class="track-description">Complex patterns</div>
+            </button>
+            <button class="menu-button back-button" onclick="showMainMenu()">← Back</button>
+        </div>
+    </div>
+
+    <!-- Game Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Game UI Overlay -->
+    <div id="ui-overlay">
+        <button id="exit-button" onclick="exitToMenu()">← Menu</button>
+        <div id="progress-bar">
+            <div class="progress-fill"></div>
+        </div>
+        <div id="score-display">Score: <span id="score-value">0</span>/<span id="total-score">0</span></div>
+        <div id="key-preview"></div>
+        <div class="sandbox-info hidden" id="sandboxInfo">
+            <div>🎨 Sandbox Mode</div>
+            <div class="sandbox-subtitle">Tap any key to create colorful circles</div>
+        </div>
+        <div class="sandbox-info hidden" id="practiceInfo">
+            <div>🎯 Practice Mode</div>
+            <div class="sandbox-subtitle">Tap keys when circles collide</div>
+        </div>
+    </div>
+
+    <!-- Mobile Keyboard -->
+    <div id="mobile-keyboard">
+        <div class="keyboard-row">
+            <div class="key-button" data-key="q">Q</div>
+            <div class="key-button" data-key="w">W</div>
+            <div class="key-button" data-key="e">E</div>
+            <div class="key-button" data-key="r">R</div>
+            <div class="key-button" data-key="t">T</div>
+            <div class="key-button" data-key="y">Y</div>
+            <div class="key-button" data-key="u">U</div>
+            <div class="key-button" data-key="i">I</div>
+            <div class="key-button" data-key="o">O</div>
+            <div class="key-button" data-key="p">P</div>
+        </div>
+        <div class="keyboard-row">
+            <div class="key-button" data-key="a">A</div>
+            <div class="key-button" data-key="s">S</div>
+            <div class="key-button" data-key="d">D</div>
+            <div class="key-button" data-key="f">F</div>
+            <div class="key-button" data-key="g">G</div>
+            <div class="key-button" data-key="h">H</div>
+            <div class="key-button" data-key="j">J</div>
+            <div class="key-button" data-key="k">K</div>
+            <div class="key-button" data-key="l">L</div>
+        </div>
+        <div class="keyboard-row">
+            <div class="key-button" data-key="z">Z</div>
+            <div class="key-button" data-key="x">X</div>
+            <div class="key-button" data-key="c">C</div>
+            <div class="key-button" data-key="v">V</div>
+            <div class="key-button" data-key="b">B</div>
+            <div class="key-button" data-key="n">N</div>
+            <div class="key-button" data-key="m">M</div>
+        </div>
+    </div>
+
+    <script>
+        let currentGame = null;
+
+        function showMainMenu() {
+            document.getElementById('mainMenu').classList.remove('hidden');
+            document.getElementById('trackSelect').classList.add('hidden');
+        }
+
+        function showTrackSelect() {
+            document.getElementById('mainMenu').classList.add('hidden');
+            document.getElementById('trackSelect').classList.remove('hidden');
+        }
+
+        function startRhythmGame(trackIndex) {
+            document.getElementById('menuContainer').style.display = 'none';
+            document.getElementById('gameCanvas').style.display = 'block';
+            document.getElementById('ui-overlay').style.display = 'block';
+            document.getElementById('mobile-keyboard').style.display = 'block';
+            document.getElementById('sandboxInfo').classList.add('hidden');
+            document.getElementById('practiceInfo').classList.add('hidden');
+
+            currentGame = new EasyRhythmTyper(trackIndex);
+        }
+
+        function startSandbox() {
+            document.getElementById('menuContainer').style.display = 'none';
+            document.getElementById('gameCanvas').style.display = 'block';
+            document.getElementById('ui-overlay').style.display = 'block';
+            document.getElementById('mobile-keyboard').style.display = 'block';
+            document.getElementById('key-preview').style.display = 'none';
+            document.getElementById('progress-bar').style.display = 'none';
+            document.getElementById('score-display').style.display = 'none';
+            document.getElementById('sandboxInfo').classList.remove('hidden');
+            document.getElementById('practiceInfo').classList.add('hidden');
+
+            setTimeout(() => {
+                document.getElementById('sandboxInfo').classList.add('moved-top');
+            }, 3000);
+
+            currentGame = new CreativeSandboxMode();
+        }
+
+        function startPractice() {
+            document.getElementById('menuContainer').style.display = 'none';
+            document.getElementById('gameCanvas').style.display = 'block';
+            document.getElementById('ui-overlay').style.display = 'block';
+            document.getElementById('mobile-keyboard').style.display = 'block';
+            document.getElementById('key-preview').style.display = 'none';
+            document.getElementById('progress-bar').style.display = 'none';
+            document.getElementById('score-display').style.display = 'none';
+            document.getElementById('practiceInfo').classList.remove('hidden');
+            document.getElementById('sandboxInfo').classList.add('hidden');
+
+            setTimeout(() => {
+                document.getElementById('practiceInfo').classList.add('moved-top');
+            }, 3000);
+
+            currentGame = new PracticeMode();
+        }
+
+        function exitToMenu() {
+            if (currentGame) {
+                currentGame.destroy();
+                currentGame = null;
+            }
+
+            document.getElementById('menuContainer').style.display = 'flex';
+            document.getElementById('gameCanvas').style.display = 'none';
+            document.getElementById('ui-overlay').style.display = 'none';
+            document.getElementById('mobile-keyboard').style.display = 'none';
+            document.getElementById('key-preview').style.display = 'flex';
+            document.getElementById('progress-bar').style.display = 'block';
+            document.getElementById('score-display').style.display = 'block';
+
+            document.getElementById('sandboxInfo').classList.remove('moved-top');
+            document.getElementById('sandboxInfo').classList.add('hidden');
+            document.getElementById('practiceInfo').classList.remove('moved-top');
+            document.getElementById('practiceInfo').classList.add('hidden');
+
+            showMainMenu();
+        }
+
+        // Setup touch input for keyboard
+        function setupTouchKeyboard() {
+            document.querySelectorAll('.key-button').forEach(button => {
+                button.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    const key = button.getAttribute('data-key');
+                    if (currentGame && currentGame.onKeyPress) {
+                        currentGame.onKeyPress(key);
+                    }
+                });
+            });
+        }
+
+        setupTouchKeyboard();
+
+        // Enhanced Rhythm Typer with Touch Support
+        class EasyRhythmTyper {
+            constructor(trackIndex = 0) {
+                this.canvas = document.getElementById('gameCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.setupCanvas();
+
+                this.n = 3;
+                this.x = 150;
+                this.size = 100;
+                this.widthConstant = 1920;
+                this.score = 0;
+                this.miss = false;
+                this.won = false;
+                this.running = false;
+                this.collided = false;
+                this.end = false;
+                this.modified = false;
+                this.i = 0;
+                this.q = 0;
+                this.actual = 0;
+                this.key = null;
+                this.offset = 0;
+                this.offsetPos = 0;
+
+                this.circles = [];
+                this.circleWon = null;
+                this.cachedMovementSpeed = this.width / 240;
+                this.keyColors = this.generateKeyColors();
+                this.O = trackIndex;
+
+                this.setupGame();
+                this.startGameLoop();
+            }
+
+            destroy() {
+                if (this.gameLoopId) {
+                    cancelAnimationFrame(this.gameLoopId);
+                }
+            }
+
+            generateKeyColors() {
+                const keys = 'qwertyuiopasdfghjklzxcvbnm';
+                const colors = {};
+                keys.split('').forEach((key, index) => {
+                    const hue = (index * 360 / keys.length) % 360;
+                    colors[key] = {
+                        hue: hue,
+                        rgb: this.hslToRgb(hue / 360, 0.7, 0.5)
+                    };
+                });
+                return colors;
+            }
+
+            hslToRgb(h, s, l) {
+                let r, g, b;
+                if (s === 0) {
+                    r = g = b = l;
+                } else {
+                    const hue2rgb = (p, q, t) => {
+                        if (t < 0) t += 1;
+                        if (t > 1) t -= 1;
+                        if (t < 1 / 6) return p + (q - p) * 6 * t;
+                        if (t < 1 / 2) return q;
+                        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+                        return p;
+                    };
+                    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+                    const p = 2 * l - q;
+                    r = hue2rgb(p, q, h + 1 / 3);
+                    g = hue2rgb(p, q, h);
+                    b = hue2rgb(p, q, h - 1 / 3);
+                }
+                return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+            }
+
+            setupCanvas() {
+                this.width = window.innerWidth;
+                this.height = window.innerHeight;
+                this.canvas.width = this.width;
+                this.canvas.height = this.height;
+
+                this.defaultY = this.height / 2 - 200;
+                this.y = this.defaultY;
+                this.textX = this.width / 2;
+                this.textY = this.height / 2;
+                this.destination = { x: this.textX, y: this.y * (this.i + 1) };
+
+                window.addEventListener('resize', () => {
+                    this.width = window.innerWidth;
+                    this.height = window.innerHeight;
+                    this.canvas.width = this.width;
+                    this.canvas.height = this.height;
+                    this.cachedMovementSpeed = this.width / 240;
+                });
+            }
+
+            setupGame() {
+                this.modifiers = /[\s\+\-!@#$%^]/;
+                this.gameMap = [
+                    "t+o+t^t^o%t^t$o$t^t^o%t^t$o",
+                    "v$s^v%s^v%s^v%s^v$s^v%s+h+f",
+                    "p+p+p+p$p$p$p$p$p$p%p^p^o%p^p%o%p^p^o%p^p%o"
+                ];
+                this.game = this.gameMap[this.O].replace(/[\s\+\-!@#$%^]/g, "");
+                this.remainingLength = this.game.length;
+
+                document.getElementById('total-score').textContent = this.game.length;
+                this.guider();
+            }
+
+            guider() {
+                this.guide = this.gameMap[this.O].replace(/[$+]/g, "  ");
+                this.guide = this.guide.replace(/[%]/g, " ");
+                this.guide = this.guide.replace(/[\^]/g, "");
+            }
+
+            onKeyPress(key) {
+                if (this.running && this.circles.length >= 2) {
+                    var intersections = this.getIntersections(this.circles[0], this.circles[1]);
+
+                    if (intersections.length > 0) {
+                        if (data[key] && key == this.key) {
+                            data[key].sound.play();
+
+                            this.circleWon = {
+                                x: intersections[0].point.x,
+                                y: this.y * this.i,
+                                radius: this.size,
+                                scale: 1.0,
+                                fillColor: {
+                                    r: Math.min(1, this.circles[0].fillColor.r + this.circles[1].fillColor.r),
+                                    g: Math.min(1, this.circles[0].fillColor.g + this.circles[1].fillColor.g),
+                                    b: Math.min(1, this.circles[0].fillColor.b + this.circles[1].fillColor.b)
+                                }
+                            };
+
+                            this.circles = [];
+                            this.won = true;
+                        }
+                    }
+                    else if (Math.abs(this.circles[1].x - this.circles[0].x) < 1000) {
+                        this.circles = [];
+                        this.miss = true;
+                        this.running = false;
+                        this.won = false;
+                        this.increment();
+                    }
+                }
+            }
+
+            startGameLoop() {
+                const gameLoop = () => {
+                    this.onFrame();
+                    this.render();
+                    this.updateVisualIndicators();
+                    this.gameLoopId = requestAnimationFrame(gameLoop);
+                };
+                this.gameLoopId = requestAnimationFrame(gameLoop);
+            }
+
+            updateVisualIndicators() {
+                this.updateKeyPreview();
+                this.updateKeyboardHighlights();
+                this.updateProgressBar();
+                document.getElementById('score-value').textContent = this.score;
+            }
+
+            updateKeyPreview() {
+                const preview = document.getElementById('key-preview');
+                const previewCount = 5;
+                let html = '';
+
+                for (let i = 0; i < previewCount; i++) {
+                    const keyIndex = this.actual + i;
+                    if (keyIndex < this.game.length) {
+                        const key = this.game[keyIndex];
+                        let className = 'preview-key';
+
+                        if (i === 0) className += ' current';
+                        else if (i === 1) className += ' next';
+
+                        let displayKey = key.toUpperCase();
+                        const color = this.keyColors[key];
+                        const bgColor = color ? `rgba(${color.rgb[0]}, ${color.rgb[1]}, ${color.rgb[2]}, 0.3)` : '';
+
+                        html += `<div class="${className}" style="background-color: ${bgColor}">${displayKey}</div>`;
+                    }
+                }
+
+                preview.innerHTML = html;
+            }
+
+            updateKeyboardHighlights() {
+                document.querySelectorAll('.key-button').forEach(btn => {
+                    btn.className = 'key-button';
+                });
+
+                for (let i = 0; i < 3; i++) {
+                    const keyIndex = this.actual + i;
+                    if (keyIndex < this.game.length) {
+                        const key = this.game[keyIndex];
+                        const btn = document.querySelector(`[data-key="${key}"]`);
+                        if (btn) {
+                            if (i === 0) btn.classList.add('current');
+                            else if (i === 1) btn.classList.add('next');
+                        }
+                    }
+                }
+            }
+
+            updateProgressBar() {
+                const progress = ((this.game.length - this.remainingLength) / this.game.length) * 100;
+                document.querySelector('.progress-fill').style.width = `${progress}%`;
+            }
+
+            onFrame() {
+                if (!this.end) {
+                    if (this.won) {
+                        if (this.circleWon) {
+                            this.circleWon.scale *= 1.1;
+                            var boundsY = this.circleWon.y - (this.circleWon.radius * this.circleWon.scale);
+                            if (boundsY < -500) {
+                                this.circleWon = null;
+                                this.won = false;
+                                this.running = false;
+                                this.score++;
+                            }
+                        }
+                    }
+
+                    if (!this.running && this.i < 3 && this.remainingLength > 0) {
+                        const currentKey = this.game[this.actual];
+                        const keyColor = this.keyColors[currentKey] || { rgb: [255, 255, 255] };
+
+                        this.circles = [
+                            {
+                                x: this.x,
+                                y: this.y * (this.i + 1),
+                                radius: this.size,
+                                fillColor: {
+                                    r: keyColor.rgb[0] / 255,
+                                    g: keyColor.rgb[1] / 255,
+                                    b: keyColor.rgb[2] / 255
+                                }
+                            },
+                            {
+                                x: this.width - this.x,
+                                y: this.y * (this.i + 1),
+                                radius: this.size,
+                                fillColor: {
+                                    r: keyColor.rgb[0] / 255 * 0.8,
+                                    g: keyColor.rgb[1] / 255 * 0.8,
+                                    b: keyColor.rgb[2] / 255 * 0.8
+                                },
+                                blendMode: "add"
+                            }
+                        ];
+
+                        this.key = this.game[this.actual];
+                        this.running = true;
+                        this.miss = false;
+                    }
+
+                    if (this.running && !this.won && this.circles.length >= 2) {
+                        this.checkForOffset();
+
+                        if (this.offsetPos != 0) {
+                            var offPos1 = (this.width / 5) + this.offsetPos;
+                            var offPos2 = (this.width / 5) + this.offsetPos;
+                            this.circles[0].x += offPos1;
+                            this.circles[1].x -= offPos2;
+                            this.offsetPos = 0;
+                        }
+
+                        this.circles[0].x += this.cachedMovementSpeed;
+                        this.circles[1].x -= this.cachedMovementSpeed;
+                        this.circles[0].x += this.offset;
+                        this.circles[1].x -= this.offset;
+
+                        var intersections = this.getIntersections(this.circles[0], this.circles[1]);
+
+                        if (intersections.length > 0 && !this.miss && this.running) {
+                            this.collided = true;
+                        }
+                        if (intersections.length == 0 && this.collided && this.running) {
+                            this.circles = [];
+                            this.miss = true;
+                            this.collided = false;
+                            this.running = false;
+                            this.increment();
+                        }
+                    }
+
+                    if (this.key !== undefined) {
+                        this.destination.y = this.y * (this.i + 1);
+                        var vectorX = this.destination.x - this.textX;
+                        var vectorY = this.destination.y - this.textY;
+                        this.textX += vectorX / 10;
+                        this.textY += vectorY / 10;
+                    }
+
+                    if (this.i > 2 && this.running == false) {
+                        if (Math.floor(this.remainingLength > 0)) {
+                            this.reset();
+                        }
+                    }
+                }
+
+                if (this.remainingLength == 0 && this.running == false && this.end != true) {
+                    this.end = true;
+                }
+
+                if (this.end) {
+                    var vectorX = this.destination.x - this.textX;
+                    var vectorY = this.destination.y - this.textY;
+                    this.textX += vectorX / 30;
+                    this.textY += vectorY / 30;
+
+                    if (Math.sqrt(vectorX * vectorX + vectorY * vectorY) < 2) {
+                        this.destination.x = Math.random() * this.width;
+                        this.destination.y = Math.random() * this.height;
+                    }
+                }
+            }
+
+            getIntersections(circle1, circle2) {
+                const dx = circle1.x - circle2.x;
+                const dy = circle1.y - circle2.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const minDistance = circle1.radius + circle2.radius;
+
+                if (distance <= minDistance) {
+                    return [{
+                        point: {
+                            x: (circle1.x + circle2.x) / 2,
+                            y: (circle1.y + circle2.y) / 2
+                        }
+                    }];
+                }
+                return [];
+            }
+
+            checkForOffset() {
+                if (this.modifiers.test(this.gameMap[this.O][this.q]) && this.modified === false) {
+                    if (this.gameMap[this.O][this.q] === "+") {
+                        this.offset = this.width / (this.widthConstant / 5);
+                    }
+                    else if (this.gameMap[this.O][this.q] === "$") {
+                        this.offsetPos = this.width / (this.widthConstant / 5);
+                    }
+                    else if (this.gameMap[this.O][this.q] === "%") {
+                        this.offsetPos = this.width / (this.widthConstant / 140);
+                    }
+                    else if (this.gameMap[this.O][this.q] === "^") {
+                        this.offsetPos = this.width / (this.widthConstant / 325);
+                    }
+                    this.modified = true;
+                    this.q += 1;
+                }
+            }
+
+            increment() {
+                this.i++;
+                this.actual++;
+                this.q++;
+                this.remainingLength--;
+                this.offset = 0;
+                this.offsetPos = 0;
+                this.modified = false;
+            }
+
+            reset() {
+                this.i = 0;
+                this.y = this.defaultY;
+            }
+
+            render() {
+                this.ctx.fillStyle = 'black';
+                this.ctx.fillRect(0, 0, this.width, this.height);
+
+                this.circles.forEach((circle) => {
+                    this.ctx.save();
+
+                    if (circle.blendMode === "add") {
+                        this.ctx.globalCompositeOperation = 'lighter';
+                    }
+
+                    this.ctx.fillStyle = `rgb(${Math.floor(circle.fillColor.r * 255)}, ${Math.floor(circle.fillColor.g * 255)}, ${Math.floor(circle.fillColor.b * 255)})`;
+                    this.ctx.beginPath();
+                    this.ctx.arc(circle.x, circle.y, circle.radius, 0, Math.PI * 2);
+                    this.ctx.fill();
+
+                    this.ctx.restore();
+                });
+
+                if (this.circleWon) {
+                    this.ctx.fillStyle = `rgb(${Math.floor(this.circleWon.fillColor.r * 255)}, ${Math.floor(this.circleWon.fillColor.g * 255)}, ${Math.floor(this.circleWon.fillColor.b * 255)})`;
+                    this.ctx.beginPath();
+                    this.ctx.arc(this.circleWon.x, this.circleWon.y, this.circleWon.radius * this.circleWon.scale, 0, Math.PI * 2);
+                    this.ctx.fill();
+                }
+
+                this.renderText();
+            }
+
+            renderText() {
+                this.ctx.fillStyle = 'white';
+                this.ctx.font = '24px Arial';
+                this.ctx.textAlign = 'center';
+
+                let textContent = "";
+
+                if (this.end) {
+                    textContent = "The End";
+                    if (this.score == this.game.length) {
+                        textContent += "\nPERFECT";
+                        this.ctx.fillStyle = 'orange';
+                    } else {
+                        this.ctx.fillStyle = 'white';
+                        textContent += `\nScore ${this.score}/${this.game.length}`;
+                    }
+                } else if (this.key !== undefined) {
+                    textContent = this.circles.length != 0 ? this.key.toUpperCase() : "";
+                }
+
+                const lines = textContent.split('\n');
+                lines.forEach((line, index) => {
+                    this.ctx.fillText(line, this.textX, this.textY + (index * 35));
+                });
+            }
+        }
+
+        // Practice Mode with Touch Support
+        class PracticeMode {
+            constructor() {
+                this.canvas = document.getElementById('gameCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.setupCanvas();
+
+                this.x = 150;
+                this.won = false;
+                this.circles = [];
+                this.circleWon = null;
+                this.keyColors = this.generateKeyColors();
+
+                this.generateCircles();
+                this.startGameLoop();
+            }
+
+            destroy() {
+                if (this.gameLoopId) {
+                    cancelAnimationFrame(this.gameLoopId);
+                }
+            }
+
+            generateKeyColors() {
+                const keys = 'qwertyuiopasdfghjklzxcvbnm';
+                const colors = {};
+                keys.split('').forEach((key, index) => {
+                    const hue = (index * 360 / keys.length) % 360;
+                    colors[key] = {
+                        hue: hue,
+                        rgb: this.hslToRgb(hue / 360, 0.7, 0.5)
+                    };
+                });
+                return colors;
+            }
+
+            hslToRgb(h, s, l) {
+                let r, g, b;
+                if (s === 0) {
+                    r = g = b = l;
+                } else {
+                    const hue2rgb = (p, q, t) => {
+                        if (t < 0) t += 1;
+                        if (t > 1) t -= 1;
+                        if (t < 1 / 6) return p + (q - p) * 6 * t;
+                        if (t < 1 / 2) return q;
+                        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+                        return p;
+                    };
+                    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+                    const p = 2 * l - q;
+                    r = hue2rgb(p, q, h + 1 / 3);
+                    g = hue2rgb(p, q, h);
+                    b = hue2rgb(p, q, h - 1 / 3);
+                }
+                return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+            }
+
+            setupCanvas() {
+                this.width = window.innerWidth;
+                this.height = window.innerHeight;
+                this.canvas.width = this.width;
+                this.canvas.height = this.height;
+
+                window.addEventListener('resize', () => {
+                    this.width = window.innerWidth;
+                    this.height = window.innerHeight;
+                    this.canvas.width = this.width;
+                    this.canvas.height = this.height;
+                });
+            }
+
+            generateCircles() {
+                this.circles = [
+                    {
+                        x: this.x,
+                        y: this.height / 2,
+                        radius: 100,
+                        fillColor: {
+                            r: Math.random(),
+                            g: Math.random(),
+                            b: Math.random()
+                        }
+                    },
+                    {
+                        x: this.width - this.x,
+                        y: this.height / 2,
+                        radius: 100,
+                        fillColor: {
+                            r: Math.random(),
+                            g: Math.random(),
+                            b: Math.random()
+                        }
+                    }
+                ];
+            }
+
+            onKeyPress(key) {
+                const intersections = this.getIntersections(this.circles[0], this.circles[1]);
+
+                if (intersections.length > 0 && data[key]) {
+                    data[key].sound.play();
+
+                    this.circleWon = {
+                        x: intersections[0].point.x,
+                        y: this.height / 2,
+                        radius: 100,
+                        scale: 1.0,
+                        fillColor: {
+                            r: Math.min(1, this.circles[0].fillColor.r + this.circles[1].fillColor.r),
+                            g: Math.min(1, this.circles[0].fillColor.g + this.circles[1].fillColor.g),
+                            b: Math.min(1, this.circles[0].fillColor.b + this.circles[1].fillColor.b)
+                        }
+                    };
+
+                    this.won = true;
+                }
+            }
+
+            startGameLoop() {
+                const gameLoop = () => {
+                    this.onFrame();
+                    this.render();
+                    this.gameLoopId = requestAnimationFrame(gameLoop);
+                };
+                this.gameLoopId = requestAnimationFrame(gameLoop);
+            }
+
+            onFrame() {
+                this.circles[0].x += 8;
+                this.circles[1].x -= 8;
+
+                if (this.circles[1].x < 0 || this.won) {
+                    this.circles[0].x = this.x;
+                    this.circles[1].x = this.width - this.x;
+                }
+
+                if (this.won && this.circleWon) {
+                    this.circleWon.scale *= 1.1;
+                    if (this.circleWon.y - (this.circleWon.radius * this.circleWon.scale) < -500) {
+                        this.circleWon = null;
+                        this.won = false;
+                        this.generateCircles();
+                    }
+                }
+            }
+
+            getIntersections(circle1, circle2) {
+                const dx = circle1.x - circle2.x;
+                const dy = circle1.y - circle2.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const minDistance = circle1.radius + circle2.radius;
+
+                if (distance <= minDistance) {
+                    return [{
+                        point: {
+                            x: (circle1.x + circle2.x) / 2,
+                            y: (circle1.y + circle2.y) / 2
+                        }
+                    }];
+                }
+                return [];
+            }
+
+            render() {
+                this.ctx.fillStyle = 'black';
+                this.ctx.fillRect(0, 0, this.width, this.height);
+
+                this.circles.forEach((circle) => {
+                    this.ctx.fillStyle = `rgb(${Math.floor(circle.fillColor.r * 255)}, ${Math.floor(circle.fillColor.g * 255)}, ${Math.floor(circle.fillColor.b * 255)})`;
+                    this.ctx.beginPath();
+                    this.ctx.arc(circle.x, circle.y, circle.radius, 0, Math.PI * 2);
+                    this.ctx.fill();
+                });
+
+                if (this.circleWon) {
+                    this.ctx.fillStyle = `rgb(${Math.floor(this.circleWon.fillColor.r * 255)}, ${Math.floor(this.circleWon.fillColor.g * 255)}, ${Math.floor(this.circleWon.fillColor.b * 255)})`;
+                    this.ctx.beginPath();
+                    this.ctx.arc(this.circleWon.x, this.circleWon.y, this.circleWon.radius * this.circleWon.scale, 0, Math.PI * 2);
+                    this.ctx.fill();
+                }
+            }
+        }
+
+        // Creative Sandbox Mode with Touch Support
+        class CreativeSandboxMode {
+            constructor() {
+                this.canvas = document.getElementById('gameCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.setupCanvas();
+
+                this.circles = [];
+                this.keyColors = this.generateKeyColors();
+                this.startGameLoop();
+            }
+
+            destroy() {
+                if (this.gameLoopId) {
+                    cancelAnimationFrame(this.gameLoopId);
+                }
+            }
+
+            generateKeyColors() {
+                const keys = 'qwertyuiopasdfghjklzxcvbnm';
+                const colors = {};
+                keys.split('').forEach((key, index) => {
+                    const hue = (index * 360 / keys.length) % 360;
+                    colors[key] = {
+                        hue: hue,
+                        rgb: this.hslToRgb(hue / 360, 0.7, 0.5)
+                    };
+                });
+                return colors;
+            }
+
+            hslToRgb(h, s, l) {
+                let r, g, b;
+                if (s === 0) {
+                    r = g = b = l;
+                } else {
+                    const hue2rgb = (p, q, t) => {
+                        if (t < 0) t += 1;
+                        if (t > 1) t -= 1;
+                        if (t < 1 / 6) return p + (q - p) * 6 * t;
+                        if (t < 1 / 2) return q;
+                        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+                        return p;
+                    };
+                    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+                    const p = 2 * l - q;
+                    r = hue2rgb(p, q, h + 1 / 3);
+                    g = hue2rgb(p, q, h);
+                    b = hue2rgb(p, q, h - 1 / 3);
+                }
+                return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+            }
+
+            setupCanvas() {
+                this.width = window.innerWidth;
+                this.height = window.innerHeight;
+                this.canvas.width = this.width;
+                this.canvas.height = this.height;
+
+                window.addEventListener('resize', () => {
+                    this.width = window.innerWidth;
+                    this.height = window.innerHeight;
+                    this.canvas.width = this.width;
+                    this.canvas.height = this.height;
+                });
+            }
+
+            onKeyPress(key) {
+                if (data[key]) {
+                    data[key].sound.play();
+
+                    const randomX = Math.random() * this.width;
+                    const randomY = Math.random() * (this.height - 200); // Account for keyboard
+
+                    const keyColor = this.keyColors[key] || { hue: Math.random() * 360, rgb: [255, 255, 255] };
+
+                    const newCircle = {
+                        x: randomX,
+                        y: randomY,
+                        radius: 50,
+                        scale: 1.0,
+                        hue: keyColor.hue,
+                        saturation: 0.7,
+                        lightness: 0.5,
+                        alpha: 1.0
+                    };
+
+                    this.circles.push(newCircle);
+                }
+            }
+
+            startGameLoop() {
+                const gameLoop = () => {
+                    this.onFrame();
+                    this.render();
+                    this.gameLoopId = requestAnimationFrame(gameLoop);
+                };
+                this.gameLoopId = requestAnimationFrame(gameLoop);
+            }
+
+            onFrame() {
+                for (let i = this.circles.length - 1; i >= 0; i--) {
+                    const circle = this.circles[i];
+
+                    circle.hue += 3;
+                    if (circle.hue >= 360) circle.hue -= 360;
+
+                    circle.scale *= 0.9;
+
+                    const actualRadius = circle.radius * circle.scale;
+
+                    if (actualRadius < 1) {
+                        this.circles.splice(i, 1);
+                    }
+                }
+            }
+
+            render() {
+                this.ctx.fillStyle = 'black';
+                this.ctx.fillRect(0, 0, this.width, this.height);
+
+                this.circles.forEach(circle => {
+                    const actualRadius = circle.radius * circle.scale;
+                    const rgb = this.hslToRgb(circle.hue / 360, circle.saturation, circle.lightness);
+
+                    this.ctx.fillStyle = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+                    this.ctx.beginPath();
+                    this.ctx.arc(circle.x, circle.y, actualRadius, 0, Math.PI * 2);
+                    this.ctx.fill();
+                });
+            }
+        }
+    </script>
+</body>
+
+</html>

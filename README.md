@@ -7,7 +7,9 @@ A browser-based rhythm typing game that challenges players to match keyboard inp
 
 ## 🎮 Ready to Play?
 
-**Start with**: `index.html` - Select a track and feel the rhythm!
+**Desktop**: `index.html` - Select a track and feel the rhythm!
+
+**Mobile**: `mobile.html` - Touch-optimized version with on-screen keyboard!
 
 **Have fun and keep the rhythm! 🎵**
 
@@ -26,6 +28,7 @@ https://mumarj.github.io/rhythm-typer/
 - 📊 **Scoring System**: Track your accuracy with miss/hit feedback
 - 🎭 **Multiple Tracks**: Choose from 3 different rhythm patterns with varying difficulty
 - ⚡ **Speed Modifiers**: Dynamic timing changes keep you on your toes
+- 📱 **Mobile Support**: Touch-optimized version with on-screen keyboard for smartphones and tablets
 
 ## 🚀 Quick Start
 
@@ -37,17 +40,36 @@ https://mumarj.github.io/rhythm-typer/
 
 ### How to Play
 
+#### Desktop Version (`index.html`)
+
 1. **Launch the game**: Open `index.html` in your web browser
 2. **Select a track**: Choose from 3 available tracks (BooM!, DesI, or Hyype)
 3. **Watch the guide**: A preview of the rhythm pattern will be displayed
 4. **Hit the keys**: Press the shown key exactly when the circles collide
 5. **Follow the beat**: Use visual and audio cues to maintain rhythm
 
+#### Mobile Version (`mobile.html`)
+
+1. **Launch the game**: Open `mobile.html` on your mobile device
+2. **Select a mode**: Choose from Rhythm Game, Practice Mode, or Sandbox Mode
+3. **Tap to play**: Use the on-screen keyboard at the bottom of the screen
+4. **Time your taps**: Tap the highlighted keys when the circles collide
+5. **Enjoy**: Works in both portrait and landscape orientations
+
 ### Game Controls
+
+#### Desktop
 
 - **Keyboard Keys**: `q` `w` `e` `r` `t` `y` `u` `i` `o` `p` `a` `s` `d` `f` `g` `h` `j` `k` `l` `z` `x` `c` `v` `b` `n` `m`
 - **F5**: Quick reset
 - **Fullscreen**: Recommended for optimal experience
+
+#### Mobile
+
+- **On-Screen Keyboard**: Tap the letter buttons at the bottom of the screen
+- **Current Key**: Highlighted in gold with animation
+- **Next Key**: Highlighted in blue
+- **Menu Button**: Top-left to return to main menu
 
 ### Visual Cues
 
@@ -60,7 +82,9 @@ https://mumarj.github.io/rhythm-typer/
 ```
 rhythm-typer/
 ├── 🎮 Game Files
-│   ├── index.html             # Game Launcher
+│   ├── index.html             # Desktop version - Main game
+│   ├── mobile.html            # Mobile version - Touch optimized
+│   ├── pata.html              # Sandbox mode
 │   └── circleExercise.html    # Practice mode
 │
 ├── ⚙️ Core Files
